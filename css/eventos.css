@@ -1,0 +1,104 @@
+/* =====================================================
+   Eventos de Rosti — rosti.cr/eventos y rosti.cr/evento/<slug>
+   Usa las variables de styles.css. La página del evento la escribe
+   el servidor (services/eventosSitio.js) y la llena js/eventos.js.
+   ===================================================== */
+.ev-page { background: var(--bg-soft); min-height: 60vh; }
+
+/* ---------- Encabezado del evento ---------- */
+.ev-hero { background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 100%); color: #fff; padding: 2rem 0; }
+.ev-hero-grid { display: grid; gap: 1.5rem; align-items: center; }
+@media (min-width: 768px) { .ev-hero { padding: 3rem 0; } .ev-hero-grid { grid-template-columns: minmax(0, 22rem) 1fr; gap: 3rem; } }
+.ev-poster { border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-lg); background: rgba(255,255,255,.08); aspect-ratio: 1 / 1; max-width: 22rem; margin: 0 auto; width: 100%; }
+.ev-poster img { width: 100%; height: 100%; object-fit: cover; }
+.ev-org { display: inline-flex; align-items: center; gap: .5rem; color: var(--orange-soft); font-family: var(--font-display); font-weight: 700; font-size: .95rem; margin-bottom: .75rem; }
+.ev-org img { width: 2rem; height: 2rem; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; }
+.ev-hero h1 { color: #fff; font-size: clamp(1.9rem, 5vw, 3.2rem); margin-bottom: 1rem; }
+.ev-cuando { display: flex; gap: .75rem; align-items: flex-start; margin-bottom: 1rem; }
+.ev-cuando svg { width: 1.4rem; height: 1.4rem; flex-shrink: 0; margin-top: .15rem; color: var(--orange-soft); }
+.ev-cuando strong { display: block; font-family: var(--font-display); font-size: 1.15rem; }
+.ev-cuando span { color: rgba(255,255,255,.75); }
+.ev-chips { display: flex; flex-wrap: wrap; gap: .6rem; }
+.ev-chip { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); color: #fff; background: rgba(255,255,255,.06); font-weight: 600; font-size: .9rem; cursor: pointer; font-family: inherit; }
+.ev-chip:hover { background: rgba(255,255,255,.16); color: #fff; }
+.ev-chip svg { width: 1.05rem; height: 1.05rem; }
+.ev-chip.solo { padding: .55rem; width: 2.5rem; height: 2.5rem; justify-content: center; }
+
+/* ---------- Cuerpo: información + compra ---------- */
+.ev-cuerpo { display: grid; gap: 1.5rem; padding: 1.5rem 0 3rem; align-items: start; }
+@media (min-width: 960px) { .ev-cuerpo { grid-template-columns: minmax(0, 1fr) 24rem; gap: 2rem; padding-top: 2rem; } .ev-compra { position: sticky; top: 5rem; } }
+.ev-tarjeta { background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); padding: 1.5rem; }
+.ev-tarjeta + .ev-tarjeta { margin-top: 1.25rem; }
+.ev-tarjeta h2 { font-size: 1.15rem; margin-bottom: 1rem; }
+.ev-desc p { margin-bottom: .9rem; font-size: 1rem; }
+.ev-incluye { list-style: none; display: grid; gap: .55rem; }
+.ev-incluye li { position: relative; padding-left: 1.6rem; font-size: .98rem; }
+.ev-incluye li::before { content: ''; position: absolute; left: .2rem; top: .55rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--orange); }
+.ev-patro { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.ev-patro a, .ev-patro span { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .4rem .9rem; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-weight: 700; color: var(--navy); font-size: .85rem; }
+.ev-patro img { max-height: 2.4rem; max-width: 6.5rem; object-fit: contain; }
+.ev-politica { color: var(--muted); font-size: .92rem; }
+
+/* ---------- Tarjeta de compra ---------- */
+.ev-compra .ev-tarjeta { padding: 0; overflow: hidden; }
+.ev-compra-tit { padding: 1rem 1.5rem; font-family: var(--font-display); font-weight: 800; letter-spacing: .14em; font-size: .78rem; color: var(--muted); border-bottom: 1px solid var(--border); text-transform: uppercase; }
+.ev-grupo-tit { padding: .9rem 1.5rem .2rem; font-family: var(--font-display); font-weight: 800; font-size: .8rem; color: var(--navy); text-transform: uppercase; letter-spacing: .06em; }
+.ev-item { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); border-left: 3px solid transparent; }
+.ev-item.con { border-left-color: var(--orange); background: #FFFaf4; }
+.ev-item-top { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+.ev-item-nombre { font-family: var(--font-display); font-weight: 700; color: var(--navy-deep); font-size: 1rem; }
+.ev-item-precio { font-family: var(--font-display); font-weight: 800; color: var(--green); font-size: 1.1rem; white-space: nowrap; }
+.ev-item-desc { color: var(--muted); font-size: .88rem; margin-top: .2rem; }
+.ev-item-pie { display: flex; justify-content: space-between; align-items: center; margin-top: .7rem; }
+.ev-item-quedan { font-size: .82rem; color: var(--muted); }
+.ev-item-quedan.pocas { color: #B3261E; font-weight: 700; }
+.ev-cant { display: inline-flex; align-items: center; gap: .9rem; }
+.ev-cant button { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--border); background: #fff; color: var(--navy); font-size: 1.3rem; line-height: 1; cursor: pointer; font-family: inherit; }
+.ev-cant button:hover:not(:disabled) { border-color: var(--orange); color: var(--orange); }
+.ev-cant button:disabled { opacity: .35; cursor: not-allowed; }
+.ev-cant output { min-width: 1.4rem; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; color: var(--navy-deep); }
+.ev-opc { margin-top: .9rem; padding: .8rem; border-radius: 10px; background: #fff; border: 1px dashed var(--border); }
+.ev-opc + .ev-opc { margin-top: .6rem; }
+.ev-opc-n { font-weight: 700; color: var(--navy); font-size: .82rem; margin-bottom: .4rem; }
+.ev-opc-g { font-size: .82rem; color: var(--muted); margin: .5rem 0 .3rem; }
+.ev-opc label { display: flex; gap: .55rem; align-items: center; padding: .3rem 0; font-size: .92rem; cursor: pointer; }
+.ev-opc label em { margin-left: auto; font-style: normal; color: var(--green); font-weight: 700; font-size: .85rem; }
+.ev-opc input { width: 1.1rem; height: 1.1rem; accent-color: var(--orange); }
+.ev-total { display: flex; justify-content: space-between; align-items: baseline; padding: 1.1rem 1.5rem .4rem; font-family: var(--font-display); font-weight: 800; color: var(--navy-deep); }
+.ev-total b { font-size: 1.5rem; }
+.ev-accion { padding: .6rem 1.5rem 1.5rem; }
+.ev-btn { display: block; width: 100%; text-align: center; border: 0; border-radius: 999px; padding: 1rem 1.2rem; background: var(--orange); color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 1.02rem; cursor: pointer; transition: var(--t); }
+.ev-btn:hover:not(:disabled) { background: #d98125; color: #fff; }
+.ev-btn:disabled { background: #cfd6de; cursor: not-allowed; }
+.ev-btn.sec { background: #fff; color: var(--navy); border: 1px solid var(--border); margin-top: .6rem; }
+.ev-btn.sec:hover:not(:disabled) { background: var(--bg-soft); color: var(--navy); }
+.ev-aviso { margin: 0 1.5rem 1.2rem; padding: .8rem 1rem; border-radius: 10px; background: var(--bg-soft); color: var(--navy); font-size: .9rem; text-align: center; }
+.ev-aviso.error { background: #FDECEA; color: #B3261E; text-align: left; }
+.ev-aviso.prueba { background: #FFF4E5; color: #8a5300; }
+.ev-form { padding: 1rem 1.5rem 0; display: grid; gap: .8rem; }
+.ev-form label { display: grid; gap: .25rem; font-size: .82rem; font-weight: 700; color: var(--navy); }
+.ev-form input { border: 1px solid var(--border); border-radius: 10px; padding: .8rem .9rem; font: inherit; font-size: 1rem; color: var(--navy-deep); width: 100%; }
+.ev-form input:focus { outline: 2px solid var(--orange-soft); border-color: var(--orange); }
+.ev-form small { font-weight: 400; color: var(--muted); }
+.ev-resumen { padding: 1rem 1.5rem 0; font-size: .92rem; }
+.ev-resumen div { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; }
+.ev-resumen span:last-child { white-space: nowrap; font-weight: 700; color: var(--navy-deep); }
+.ev-resumen i { display: block; font-style: normal; color: var(--muted); font-size: .82rem; }
+.ev-seguro { padding: 0 1.5rem 1.2rem; text-align: center; color: var(--muted); font-size: .8rem; }
+
+/* ---------- Lista de eventos ---------- */
+.ev-lista-cab { padding: 2.5rem 0 1rem; text-align: center; }
+.ev-lista-cab h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.ev-lista-cab p { color: var(--muted); font-size: 1.05rem; margin-top: .4rem; }
+.ev-lista { display: grid; gap: 1.5rem; padding: 1rem 0 3rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.ev-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; color: inherit; transition: var(--t); }
+.ev-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); color: inherit; }
+.ev-card-img { aspect-ratio: 1 / 1; background: var(--bg-soft); }
+.ev-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.ev-card-txt { padding: 1.1rem 1.2rem 1.3rem; display: grid; gap: .3rem; }
+.ev-card-fecha { color: var(--orange); font-family: var(--font-display); font-weight: 800; font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; }
+.ev-card h2 { font-size: 1.2rem; }
+.ev-card-lugar { color: var(--muted); font-size: .9rem; }
+.ev-card-desde { margin-top: .4rem; font-family: var(--font-display); font-weight: 800; color: var(--green); }
+.ev-vacio { text-align: center; padding: 3rem 1rem 5rem; color: var(--muted); font-size: 1.05rem; }
+.ev-cargando { text-align: center; padding: 4rem 1rem; color: var(--muted); }
