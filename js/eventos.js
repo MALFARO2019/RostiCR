@@ -108,10 +108,12 @@
     var TIT = { entrada: 'Entradas', paquete: 'Paquetes', menu: 'Menú' };
     function htmlItem(it) {
         var n = cant[it.id] || 0, d = it.disponibles;
+        // Sin compra en esta página (venta terminada, sin abrir, o por enlace externo) no se muestra el selector de cantidad.
+        var sinCompra = !((EV && EV.venta) || {}).abierta;
         var quedan = it.agotado ? '<span class="ev-item-quedan pocas">Agotado</span>' : (d != null && d <= 10 ? '<span class="ev-item-quedan pocas">' + (d === 1 ? 'Queda 1' : 'Quedan ' + d) + '</span>' : '<span class="ev-item-quedan">Cantidad</span>');
         var s = '<div class="ev-item' + (n ? ' con' : '') + '"><div class="ev-item-top"><span class="ev-item-nombre">' + esc(it.nombre) + '</span><span class="ev-item-precio">' + (it.precio > 0 ? fmt(it.precio) : 'Gratis') + '</span></div>' +
             (it.descripcion ? '<div class="ev-item-desc">' + esc(it.descripcion) + '</div>' : '') +
-            '<div class="ev-item-pie">' + quedan + '<span class="ev-cant"><button type="button" data-menos="' + it.id + '" aria-label="Quitar"' + (n ? '' : ' disabled') + '>−</button><output>' + n + '</output><button type="button" data-mas="' + it.id + '" aria-label="Agregar"' + (it.agotado || (d != null && n >= d) ? ' disabled' : '') + '>+</button></span></div>';
+            (sinCompra ? '' : '<div class="ev-item-pie">' + quedan + '<span class="ev-cant"><button type="button" data-menos="' + it.id + '" aria-label="Quitar"' + (n ? '' : ' disabled') + '>−</button><output>' + n + '</output><button type="button" data-mas="' + it.id + '" aria-label="Agregar"' + (it.agotado || (d != null && n >= d) ? ' disabled' : '') + '>+</button></span></div>');
         if (n && (it.grupos || []).length) for (var u = 0; u < n; u++) {
             s += '<div class="ev-opc">' + (n > 1 ? '<div class="ev-opc-n">' + esc(it.nombre) + ' ' + (u + 1) + '</div>' : '');
             it.grupos.forEach(function (g) {
@@ -141,7 +143,7 @@
                 s += deTipo.map(htmlItem).join('');
             });
             var n = unidades();
-            s += '<div class="ev-total"><span>Total (' + n + (n === 1 ? ' artículo' : ' artículos') + ')</span><b>' + fmt(total()) + '</b></div>';
+            if (v.abierta) s += '<div class="ev-total"><span>Total (' + n + (n === 1 ? ' artículo' : ' artículos') + ')</span><b>' + fmt(total()) + '</b></div>';
             if (aviso) s += '<div class="ev-aviso ' + aviso.tipo + '">' + esc(aviso.texto) + '</div>';
             if (v.externa) s += '<div class="ev-accion"><a class="ev-btn" href="' + esc(v.externa) + '" target="_blank" rel="noopener">Comprar entradas</a></div>';
             else if (!v.abierta) s += '<div class="ev-aviso">' + esc(v.mensaje || 'La compra no está disponible.') + '</div>';
