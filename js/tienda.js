@@ -120,6 +120,17 @@
     var cerradoAhora = function () { var h = horarioSel(); return !!(h && h.abierto === false && !h.soloInforma); };
     // Entrega a domicilio: modo del pedido, punto de entrega (GPS o dirección ubicada) y la cotización que guardó el servidor.
     var modo = 'recoger', punto = null, envio = null;
+    // PEDIDO EN MESA (15-dic-2026): el QR de la mesa abre /pedir?local=S67&mesa=12&f=<firma>. Local y mesa quedan fijos en esta
+    // pestaña (sessionStorage: sobrevive a recargar, no a otro día); el servidor vuelve a verificar la firma al recibir el pedido.
+    var mesaInfo = null;
+    try { mesaInfo = JSON.parse(sessionStorage.getItem('rosti.mesa') || 'null'); } catch (e) { mesaInfo = null; }
+    try {
+        var Pm = new URLSearchParams(location.search), pmL = String(Pm.get('local') || '').trim().toUpperCase(), pmM = String(Pm.get('mesa') || '').trim(), pmF = String(Pm.get('f') || '').trim();
+        if (pmL && pmM && pmF) { mesaInfo = { local: pmL, mesa: pmM, f: pmF }; sessionStorage.setItem('rosti.mesa', JSON.stringify(mesaInfo)); }
+    } catch (e) { /* sin sessionStorage: sigue como tienda normal */ }
+    if (mesaInfo && mesaInfo.local) { localSel = mesaInfo.local; ls('rosti.local', mesaInfo.local); }
+    var enMesa = function () { return !!(mesaInfo && mesaInfo.local === localSel); };
+    function salirDeMesa() { mesaInfo = null; try { sessionStorage.removeItem('rosti.mesa'); } catch (e) { /* */ } }
     var entregaDisponible = function () { var l = localObj(); return !!(l && l.entrega); };
     var envioVigente = function () { return !!(envio && envio.local === localSel && new Date(envio.expira).getTime() > Date.now() + 15000); };
     var txtCierre = function (h) { return h.cerradoHoy ? 'Cerrado hoy' : (h.abreALas ? 'Cerrado ahora · abre a las ' + h.abreALas : 'Ya cerró por hoy'); };
@@ -195,16 +206,17 @@
     }
     function elegirLocal(codigo, silencioso) {
         var cambio = codigo !== localSel;
+        if (cambio && mesaInfo) { salirDeMesa(); toast('Saliste del pedido en mesa: ahora es un pedido para recoger.'); }
         localSel = codigo; ls('rosti.local', codigo);
         renderLocal(); renderLocales(); cerrar('#locales-modal');
         if (cambio || !catalogo || catalogo.local !== codigo) cargarCatalogo().then(function () { if (cambio && !silencioso && localObj()) toast('Ahora pedís en ' + localObj().nombre); });
     }
     function renderLocal() {
         var l = localObj();
-        $('#local-nombre').textContent = l ? l.nombre : 'Elegí tu local';
+        $('#local-nombre').textContent = l ? (enMesa() ? 'Mesa ' + mesaInfo.mesa + ' · ' + l.nombre : l.nombre) : 'Elegí tu local';
         $('#hero-local').textContent = l ? l.nombre : 'Costa Rica';
         var km = $('#chip-km'); km.hidden = !(l && l.km != null && l.km < 300); if (l && l.km != null) km.textContent = '📍 ' + l.km + ' km';
-        $('#carrito-local').textContent = l ? 'Para recoger en ' + l.nombre : '';
+        $('#carrito-local').textContent = l ? (enMesa() ? 'Para tu mesa ' + mesaInfo.mesa + ' en ' + l.nombre : 'Para recoger en ' + l.nombre) : '';
         var h = horarioSel(), ch = $('#chip-horario'), av = $('#aviso-horario'), cn = $('#carrito-horario');
         var cerr = !!(h && h.abierto === false);
         ch.hidden = !h || h.porConfirmar; ch.className = 'chip ' + (cerr ? 'cerrado' : 'abierto');
@@ -216,17 +228,18 @@
             cn.textContent = (h.mensaje || 'Este local no está recibiendo pedidos en este momento.') + ' Elegí otro local o volvé más tarde.';
         }
         var b = $('#checkout-local');
-        b.innerHTML = l ? '<span><strong>Rosti ' + esc(l.nombre) + '</strong><small>' + esc([l.km != null ? l.km + ' km' : null, l.zona].filter(Boolean).join(' · ')) + '</small></span><span class="cambiar">Cambiar</span>' : '<span><strong>Elegí el local</strong></span><span class="cambiar">Elegir</span>';
+        b.innerHTML = l ? '<span><strong>' + (enMesa() ? 'Mesa ' + esc(mesaInfo.mesa) + ' · ' : '') + 'Rosti ' + esc(l.nombre) + '</strong><small>' + esc([l.km != null ? l.km + ' km' : null, l.zona].filter(Boolean).join(' · ')) + '</small></span><span class="cambiar">Cambiar</span>' : '<span><strong>Elegí el local</strong></span><span class="cambiar">Elegir</span>';
         $('#local').value = localSel || '';
         pintarEntrega();
     }
     function estadoEntrega(txt, clase) { var e = $('#entrega-estado'); e.textContent = txt || ''; e.className = 'entrega-estado' + (clase ? ' ' + clase : ''); }
     function pintarEntrega() {
-        var hay = entregaDisponible();
-        if (!hay) modo = 'recoger';
+        var hay = entregaDisponible() && !enMesa();
+        if (enMesa()) modo = 'mesa'; else if (!hay || modo === 'mesa') modo = 'recoger';
+        var ft = $('#form-pedido'); if (ft && ft.telefono) ft.telefono.required = !enMesa();   // en la mesa basta el nombre
         if (envio && envio.local !== localSel) { envio = null; estadoEntrega(''); }     // el envío se calculó para otro local
         $('#modo-entrega').hidden = !hay; $('#entrega-bloque').hidden = modo !== 'entrega';
-        $('#paso1-titulo').textContent = modo === 'entrega' ? '¿Adónde te lo llevamos?' : '¿Dónde lo recogés?';
+        $('#paso1-titulo').textContent = modo === 'mesa' ? 'Te lo llevamos a tu mesa' : modo === 'entrega' ? '¿Adónde te lo llevamos?' : '¿Dónde lo recogés?';
         Array.prototype.forEach.call(document.querySelectorAll('#modo-entrega button'), function (b) { b.classList.toggle('sel', b.dataset.modo === modo); });
         pintarTotal();
     }
@@ -643,7 +656,7 @@
         msg.textContent = ''; msg.className = 'form-msg';
         var nombre = f.nombre.value.trim(), tel = f.telefono.value.trim();
         if (!localSel) { msg.textContent = 'Elegí el local donde vas a recoger.'; msg.className = 'form-msg error'; return; }
-        if (!nombre || !tel) { msg.textContent = 'Necesitamos tu nombre y un teléfono para avisarte.'; msg.className = 'form-msg error'; return; }
+        if (!nombre || (!tel && !enMesa())) { msg.textContent = enMesa() ? 'Decinos tu nombre para llevarte el pedido a la mesa.' : 'Necesitamos tu nombre y un teléfono para avisarte.'; msg.className = 'form-msg error'; return; }
         // Factura electrónica a su nombre: cédula de 9 a 12 dígitos y el correo adonde llega.
         var ced = f.cedula.value.replace(/\D/g, '');
         if (ced && (ced.length < 9 || ced.length > 12)) { msg.textContent = 'Para la factura electrónica, la cédula debe tener entre 9 y 12 dígitos, sin guiones.'; msg.className = 'form-msg error'; f.cedula.focus(); return; }
@@ -653,6 +666,7 @@
         var btn = $('#btn-enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
         api('/pedidos', { method: 'POST', body: {
             codAlmacen: localSel, modalidad: aDomicilio ? 'entrega' : 'recoger', cotizacionEntrega: aDomicilio ? envio.id : undefined, origen: 'rosti.cr',
+            mesa: enMesa() ? mesaInfo.mesa : undefined, mesaFirma: enMesa() ? mesaInfo.f : undefined,
             cliente: { nombre: nombre, telefono: tel, email: f.email.value.trim() || undefined, cedula: f.cedula.value.trim() || undefined },
             notas: f.notas.value.trim() || undefined, claveIdempotencia: 'web-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
             lineas: carrito.map(function (i) { return { codigo: i.codigo, cantidad: i.cantidad, notas: i.nota || undefined, modificadores: i.mods.map(function (m) { return { grupo: m.grupo, codigo: m.codigo, padreGrupo: m.padreGrupo, padreCodigo: m.padreCodigo }; }) }; })
@@ -660,7 +674,7 @@
             carrito = []; guardar(); renderCarrito();
             $('#conf-codigo').textContent = d.pedido.codigo;
             $('#conf-total').textContent = fmt(d.pedido.total);
-            $('#conf-local').textContent = (d.pedido.modalidad === 'entrega' ? 'A domicilio desde Rosti ' : 'Rosti ') + (d.pedido.local || localSel);
+            $('#conf-local').textContent = (d.pedido.modalidad === 'mesa' ? 'Mesa ' + (d.pedido.mesa || '') + ' · Rosti ' : d.pedido.modalidad === 'entrega' ? 'A domicilio desde Rosti ' : 'Rosti ') + (d.pedido.local || localSel);
             envio = null; punto = null; modo = 'recoger'; estadoEntrega(''); pintarEntrega();
             $('#conf-msg').textContent = (d.pago && d.pago.mensaje) || '';
             pasos('pendiente_pago');
@@ -670,6 +684,7 @@
             msg.textContent = e.message || 'No se pudo enviar el pedido. Probá de nuevo.'; msg.className = 'form-msg error';
             // El local cerró mientras armaba el pedido: se actualiza el aviso y puede cambiar de local sin perder el carrito.
             if (e.datos && /^entrega_/.test(e.datos.codigo || '')) { envio = null; estadoEntrega(e.message, 'error'); pintarTotal(); }
+            if (e.datos && e.datos.codigo === 'mesa_invalida') { salirDeMesa(); renderLocal(); }   // QR viejo o alterado: queda como pedido normal
             if (e.datos && e.datos.codigo === 'local_cerrado') { var l = localObj(); if (l && e.datos.horario) l.horario = e.datos.horario; renderLocal(); msg.textContent += ' Tocá el local de arriba para elegir otro.'; }
         })
           .then(function () { btn.disabled = !unidades(); btn.textContent = 'Enviar pedido'; });
